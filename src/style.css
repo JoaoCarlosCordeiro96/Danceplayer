@@ -42,6 +42,9 @@ h1 span { color: var(--accent); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px 13px; color: #dfe2d8; font-size: 10px; }
 .panel-heading > div { display: flex; align-items: center; gap: 9px; }
 .panel-hint { color: #73776c; }
+.panel-heading-actions { display: flex; align-items: center; gap: 13px; }
+.clear-video-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #45483e; border-radius: 7px; color: #b9bdb1; background: #20221d; font-size: 10px; transition: border-color .2s, color .2s, background .2s; }
+.clear-video-button:hover { border-color: #a65e54; color: #ffaaa0; background: #30201e; }
 .video-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: 9px; background: #080908; }
 .empty-player { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; height: 100%; color: #858a7c; }
 .play-orb { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 7px; border: 1px solid #48513a; border-radius: 50%; color: var(--accent); background: #252d1b; }
@@ -60,8 +63,9 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
 .section-instruction { margin: 0 0 3px; color: #858a7d; font-size: 11px; }
 .markers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .marker-card { position: relative; display: flex; align-items: center; gap: 12px; min-height: 82px; padding: 14px; text-align: left; border: 1px solid #30342a; border-radius: 11px; color: #f1f2ed; background: #191b17; transition: border-color .2s, background .2s, transform .2s; }
-.marker-card:not(:disabled):hover { transform: translateY(-2px); border-color: #667a45; }
-.marker-card:disabled { cursor: default; opacity: .62; }
+.marker-card:hover { transform: translateY(-2px); border-color: #667a45; }
+.marker-card[aria-disabled="true"] { cursor: default; opacity: .62; }
+.marker-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .marker-card.is-saved { border-color: #586d3a; background: linear-gradient(120deg, #22291a, #191b17); }
 .marker-number { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 9px; color: #a9ae9e; background: #292c25; font-family: 'DM Mono', monospace; font-size: 11px; }
 .is-saved .marker-number { color: #1b2112; background: var(--accent); }
@@ -69,8 +73,10 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
 .marker-main strong { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
 .marker-main small { color: #858a7d; font-size: 10px; }
 .marker-plus { margin-left: auto; color: #858a7d; font-size: 21px; font-weight: 300; }
-.marker-action { display: grid; place-items: center; width: 28px; height: 28px; margin-left: auto; border-radius: 7px; color: #929887; }
-.marker-action:hover { color: #ff9b8e; background: #3a2421; }
+.marker-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.marker-action { display: grid; place-items: center; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 7px; color: #a0a595; background: transparent; transition: color .2s, background .2s; }
+.pause-marker:hover { color: var(--accent); background: #303a22; }
+.clear-marker:hover { color: #ff9b8e; background: #3a2421; }
 .marker-footnote { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #74796d; font-size: 10px; }
 .footer { display: flex; justify-content: space-between; padding: 18px 0 25px; border-top: 1px solid var(--line); color: #62675d; font-size: 9px; }
 
