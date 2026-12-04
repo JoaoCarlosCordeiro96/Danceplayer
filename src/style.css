@@ -92,6 +92,7 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
   .intro-copy { max-width: 310px; margin: 12px auto 0; line-height: 1.5; }
   .url-form { flex-direction: column; gap: 7px; }
   .url-input-wrap { min-height: 42px; }
+  .url-input-wrap input { font-size: 16px; }
   .load-button { width: 100%; }
   .player-panel { padding: 10px; }
   .markers-grid { gap: 6px; }
@@ -99,7 +100,7 @@ h2 { margin: 0; font-size: 22px; letter-spacing: -.035em; }
   .marker-jump { min-width: 76px; gap: 5px; }
   .marker-number { flex-basis: 27px; height: 28px; font-size: 10px; }
   .marker-time { min-width: 38px; font-size: 10px; }
-  .marker-title-input { height: 34px; padding: 0 7px; font-size: 11px; }
+  .marker-title-input { height: 34px; padding: 0 7px; font-size: 16px; }
   .marker-save-button { min-width: 62px; height: 32px; padding: 0 6px; font-size: 9px; }
   .marker-actions { gap: 0; }
   .marker-action { width: 27px; height: 29px; }
