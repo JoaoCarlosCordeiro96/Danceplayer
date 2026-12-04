@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import YouTube, { type YouTubePlayer } from 'react-youtube'
 import { Link2, Play, RotateCcw, Trash2, Music2, Clock3 } from 'lucide-react'
 
@@ -43,7 +43,7 @@ export default function App() {
 
   const savedCount = useMemo(() => markers.filter(Boolean).length, [markers])
 
-  function loadVideo(event?: React.FormEvent<HTMLFormElement>) {
+  function loadVideo(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
     const id = extractVideoId(url)
     if (!id) {
@@ -71,7 +71,7 @@ export default function App() {
     setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { time } : item))
   }
 
-  function clearMarker(event: React.MouseEvent, index: number) {
+  function clearMarker(event: MouseEvent<HTMLSpanElement>, index: number) {
     event.stopPropagation()
     setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? null : item))
   }
