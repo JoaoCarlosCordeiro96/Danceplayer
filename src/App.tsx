@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import YouTube, { type YouTubeEvent, type YouTubePlayer } from 'react-youtube'
-import { Link2, Play, RotateCcw, Trash2, Music2, Clock3 } from 'lucide-react'
+import { Link2, Play, Pause, RotateCcw, Trash2, Music2, Clock3, X } from 'lucide-react'
 
 type Marker = { time: number } | null
 
@@ -81,6 +81,24 @@ export default function App() {
     setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { time } : item))
   }
 
+  function pauseAtMarker(event: MouseEvent<HTMLButtonElement>, marker: Marker) {
+    event.stopPropagation()
+    if (!player || !marker) return
+    player.seekTo(marker.time, true)
+    player.pauseVideo()
+  }
+
+  function clearVideo() {
+    if (player) player.stopVideo()
+    setPlayer(null)
+    setVideoId(null)
+    setUrl('')
+    setUrlError('')
+    setMarkers(Array(MARKER_COUNT).fill(null))
+    setCurrentTime(0)
+    setDuration(0)
+  }
+
   function clearMarker(event: MouseEvent<HTMLSpanElement>, index: number) {
     event.stopPropagation()
     setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? null : item))
@@ -131,7 +149,14 @@ export default function App() {
         <div className="player-panel">
           <div className="panel-heading">
             <div><span className="live-indicator" /> PLAYER</div>
-            <span className="panel-hint">YOUTUBE</span>
+            <div className="panel-heading-actions">
+              <span className="panel-hint">YOUTUBE</span>
+              {videoId && (
+                <button className="clear-video-button" type="button" onClick={clearVideo}>
+                  <X size={14} /> Limpar vídeo
+                </button>
+              )}
+            </div>
           </div>
           <div className="video-frame">
             {videoId ? (
@@ -172,13 +197,20 @@ export default function App() {
 
           <div className="markers-grid">
             {markers.map((marker, index) => (
-              <button
+              <div
                 className={`marker-card ${marker ? 'is-saved' : ''}`}
                 key={index}
-                type="button"
+                role="button"
+                tabIndex={player ? 0 : -1}
                 onClick={() => handleMarker(index)}
-                disabled={!player}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    handleMarker(index)
+                  }
+                }}
                 aria-label={marker ? `Voltar ao marcador ${index + 1}, ${formatTime(marker.time)}` : `Salvar marcador ${index + 1}`}
+                aria-disabled={!player}
               >
                 <span className="marker-number">P{index + 1}</span>
                 <span className="marker-main">
@@ -186,11 +218,18 @@ export default function App() {
                   <small>{marker ? 'Clique para voltar' : 'Aguardando marcação'}</small>
                 </span>
                 {marker ? (
-                  <span className="marker-action" role="presentation" onClick={(event) => clearMarker(event, index)}><Trash2 size={16} /></span>
+                  <span className="marker-actions">
+                    <button className="marker-action pause-marker" type="button" title={`Pausar no marcador ${index + 1}`} aria-label={`Pausar no marcador ${index + 1}`} onClick={(event) => pauseAtMarker(event, marker)}>
+                      <Pause size={15} fill="currentColor" />
+                    </button>
+                    <button className="marker-action clear-marker" type="button" title={`Apagar marcador ${index + 1}`} aria-label={`Apagar marcador ${index + 1}`} onClick={(event) => clearMarker(event as unknown as MouseEvent<HTMLSpanElement>, index)}>
+                      <Trash2 size={15} />
+                    </button>
+                  </span>
                 ) : (
                   <span className="marker-plus">+</span>
                 )}
-              </button>
+              </div>
             ))}
           </div>
           <div className="marker-footnote"><RotateCcw size={14} /> Os marcadores ficam disponíveis enquanto esta página estiver aberta.</div>
