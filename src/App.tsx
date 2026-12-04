@@ -99,7 +99,7 @@ export default function App() {
     setDuration(0)
   }
 
-  function clearMarker(event: MouseEvent<HTMLSpanElement>, index: number) {
+  function clearMarker(event: MouseEvent<HTMLButtonElement>, index: number) {
     event.stopPropagation()
     setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? null : item))
   }
@@ -222,7 +222,7 @@ export default function App() {
                     <button className="marker-action pause-marker" type="button" title={`Pausar no marcador ${index + 1}`} aria-label={`Pausar no marcador ${index + 1}`} onClick={(event) => pauseAtMarker(event, marker)}>
                       <Pause size={15} fill="currentColor" />
                     </button>
-                    <button className="marker-action clear-marker" type="button" title={`Apagar marcador ${index + 1}`} aria-label={`Apagar marcador ${index + 1}`} onClick={(event) => clearMarker(event as unknown as MouseEvent<HTMLSpanElement>, index)}>
+                    <button className="marker-action clear-marker" type="button" title={`Apagar marcador ${index + 1}`} aria-label={`Apagar marcador ${index + 1}`} onClick={(event) => clearMarker(event, index)}>
                       <Trash2 size={15} />
                     </button>
                   </span>
