@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
-import YouTube, { type YouTubePlayer } from 'react-youtube'
+import YouTube, { type YouTubeEvent, type YouTubePlayer } from 'react-youtube'
 import { Link2, Play, RotateCcw, Trash2, Music2, Clock3 } from 'lucide-react'
 
 type Marker = { time: number } | null
@@ -140,8 +140,8 @@ export default function App() {
                 opts={playerOptions}
                 className="youtube-host"
                 iframeClassName="youtube-iframe"
-                onReady={(event) => { setPlayer(event.target); setDuration(event.target.getDuration()) }}
-                onStateChange={(event) => {
+                onReady={(event: YouTubeEvent) => { setPlayer(event.target); setDuration(event.target.getDuration()) }}
+                onStateChange={(event: YouTubeEvent) => {
                   setCurrentTime(event.target.getCurrentTime())
                   if (event.target.getDuration()) setDuration(event.target.getDuration())
                 }}
