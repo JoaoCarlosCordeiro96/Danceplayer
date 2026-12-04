@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import YouTube, { type YouTubePlayer } from 'react-youtube'
 import { Link2, Play, RotateCcw, Trash2, Music2, Clock3 } from 'lucide-react'
 
@@ -42,6 +42,16 @@ export default function App() {
   const [duration, setDuration] = useState(0)
 
   const savedCount = useMemo(() => markers.filter(Boolean).length, [markers])
+
+  useEffect(() => {
+    if (!player) return
+    const timer = window.setInterval(() => {
+      setCurrentTime(player.getCurrentTime())
+      const total = player.getDuration()
+      if (total) setDuration(total)
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [player])
 
   function loadVideo(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
