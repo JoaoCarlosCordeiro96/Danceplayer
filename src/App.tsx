@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'r
 import YouTube, { type YouTubeEvent, type YouTubePlayer } from 'react-youtube'
 import { Link2, Play, Pause, RotateCcw, Trash2, Music2, Clock3, X } from 'lucide-react'
 
-type Marker = { time: number } | null
+type Marker = { time: number | null; title: string }
 
 const MARKER_COUNT = 6
 
@@ -37,11 +37,11 @@ export default function App() {
   const [videoId, setVideoId] = useState<string | null>(null)
   const [urlError, setUrlError] = useState('')
   const [player, setPlayer] = useState<YouTubePlayer | null>(null)
-  const [markers, setMarkers] = useState<Marker[]>(Array(MARKER_COUNT).fill(null))
+  const [markers, setMarkers] = useState<Marker[]>(Array.from({ length: MARKER_COUNT }, () => ({ time: null, title: '' })))
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
 
-  const savedCount = useMemo(() => markers.filter(Boolean).length, [markers])
+  const savedCount = useMemo(() => markers.filter((marker) => marker.time !== null).length, [markers])
 
   useEffect(() => {
     if (!player) return
@@ -61,7 +61,7 @@ export default function App() {
       return
     }
     setUrlError('')
-    setMarkers(Array(MARKER_COUNT).fill(null))
+    setMarkers(Array.from({ length: MARKER_COUNT }, () => ({ time: null, title: '' })))
     setCurrentTime(0)
     setDuration(0)
     setPlayer(null)
@@ -71,19 +71,19 @@ export default function App() {
   function handleMarker(index: number) {
     if (!player) return
     const marker = markers[index]
-    if (marker) {
+    if (marker.time !== null) {
       player.seekTo(marker.time, true)
       player.playVideo()
       return
     }
 
     const time = player.getCurrentTime()
-    setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { time } : item))
+    setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { ...item, time } : item))
   }
 
   function pauseAtMarker(event: MouseEvent<HTMLButtonElement>, marker: Marker) {
     event.stopPropagation()
-    if (!player || !marker) return
+    if (!player || marker.time === null) return
     player.seekTo(marker.time, true)
     player.pauseVideo()
   }
@@ -101,7 +101,7 @@ export default function App() {
 
   function clearMarker(event: MouseEvent<HTMLButtonElement>, index: number) {
     event.stopPropagation()
-    setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? null : item))
+    setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { time: null, title: '' } : item))
   }
 
   const playerOptions = {
@@ -198,26 +198,33 @@ export default function App() {
           <div className="markers-grid">
             {markers.map((marker, index) => (
               <div
-                className={`marker-card ${marker ? 'is-saved' : ''}`}
+                className={`marker-card ${marker.time !== null ? 'is-saved' : ''} ${!player ? 'is-disabled' : ''}`}
                 key={index}
-                role="button"
-                tabIndex={player ? 0 : -1}
-                onClick={() => handleMarker(index)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    handleMarker(index)
-                  }
-                }}
-                aria-label={marker ? `Voltar ao marcador ${index + 1}, ${formatTime(marker.time)}` : `Salvar marcador ${index + 1}`}
-                aria-disabled={!player}
+                role="group"
+                aria-label={`Marcador ${index + 1}`}
               >
-                <span className="marker-number">P{index + 1}</span>
-                <span className="marker-main">
-                  <strong>{marker ? formatTime(marker.time) : 'Salvar ponto'}</strong>
-                  <small>{marker ? 'Clique para voltar' : 'Aguardando marcação'}</small>
-                </span>
-                {marker ? (
+                <button
+                  className="marker-jump"
+                  type="button"
+                  onClick={() => handleMarker(index)}
+                  disabled={!player}
+                  aria-label={marker.time !== null ? `Voltar ao marcador ${index + 1}, ${formatTime(marker.time)}` : `Salvar marcador ${index + 1}`}
+                >
+                  <span className="marker-number">P{index + 1}</span>
+                  <span className="marker-time">{marker.time !== null ? formatTime(marker.time) : '—:—'}</span>
+                </button>
+                <input
+                  className="marker-title-input"
+                  type="text"
+                  value={marker.title}
+                  onChange={(event) => setMarkers((previous) => previous.map((item, itemIndex) => itemIndex === index ? { ...item, title: event.target.value } : item))}
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
+                  placeholder="Nome do trecho (ex.: Início do refrão)"
+                  aria-label={`Título do marcador ${index + 1}`}
+                  maxLength={60}
+                />
+                {marker.time !== null ? (
                   <span className="marker-actions">
                     <button className="marker-action pause-marker" type="button" title={`Pausar no marcador ${index + 1}`} aria-label={`Pausar no marcador ${index + 1}`} onClick={(event) => pauseAtMarker(event, marker)}>
                       <Pause size={15} fill="currentColor" />
@@ -227,7 +234,9 @@ export default function App() {
                     </button>
                   </span>
                 ) : (
-                  <span className="marker-plus">+</span>
+                  <button className="marker-save-button" type="button" onClick={() => handleMarker(index)} disabled={!player} aria-label={`Marcar tempo no ponto ${index + 1}`}>
+                    <Play size={13} fill="currentColor" /> Marcar
+                  </button>
                 )}
               </div>
             ))}
